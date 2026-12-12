@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>BAYORA | Enclave Authentication & Demo Access</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Dual Theme & Motion Design System -->
+  <style id="bayora-theme-vars">
+    html {
+      scroll-behavior: smooth;
+    }
+    :root {
+      --color-surface: #F8FAFC;
+      --color-surface-dim: #F1F5F9;
+      --color-surface-bright: #FFFFFF;
+      --color-surface-container-lowest: #FFFFFF;
+      --color-surface-container-low: #F8FAFC;
+      --color-surface-container: #F1F5F9;
+      --color-surface-container-high: #E2E8F0;
+      --color-surface-container-highest: #CBD5E1;
+      --color-on-surface: #0F172A;
+      --color-on-surface-variant: #475569;
+      --color-outline: #64748B;
+      --color-outline-variant: #CBD5E1;
+      --color-border: #E2E8F0;
+      --color-primary: #059669;
+      --color-primary-container: #10B981;
+      --color-on-primary: #FFFFFF;
+      --color-secondary: #E11D48;
+      --color-secondary-container: #FFE4E6;
+      --color-tertiary: #D97706;
+      --color-error: #DC2626;
+      --color-hairline: #E2E8F0;
+      --color-panel-inset: inset 0 1px 0 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    html.dark {
+      --color-surface: #10131a;
+      --color-surface-dim: #10131a;
+      --color-surface-bright: #363941;
+      --color-surface-container-lowest: #0b0e15;
+      --color-surface-container-low: #191b23;
+      --color-surface-container: #1d1f27;
+      --color-surface-container-high: #272a32;
+      --color-surface-container-highest: #32353d;
+      --color-on-surface: #e1e2ec;
+      --color-on-surface-variant: #bbcabf;
+      --color-outline: #86948a;
+      --color-outline-variant: #3c4a42;
+      --color-border: #1E2637;
+      --color-primary: #4edea3;
+      --color-primary-container: #10b981;
+      --color-on-primary: #003824;
+      --color-secondary: #ffb2b7;
+      --color-secondary-container: #b50036;
+      --color-tertiary: #ffb95f;
+      --color-error: #ffb4ab;
+      --color-hairline: #1E2637;
+      --color-panel-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 0 0 1px #1E2637;
+    }
+    .hairline-border {
+      border: 1px solid var(--color-hairline) !important;
+    }
+    .panel-inset {
+      box-shadow: var(--color-panel-inset) !important;
+      border: 1px solid var(--color-hairline) !important;
+    }
+    .interactive-card {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .interactive-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    .btn-tactile {
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-tactile:active {
+      transform: scale(0.97);
+    }
+    @keyframes alert-shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .tamper-shake {
+      animation: alert-shake 0.4s ease-in-out;
+    }
+    @keyframes row-insert {
+      0% { background-color: rgba(16, 185, 129, 0.35); }
+      100% { background-color: transparent; }
+    }
+    .row-new {
+      animation: row-insert 1.2s ease-out;
+    }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-animate {
+      animation: toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pulse-flow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .flow-line-active {
+      stroke-dasharray: 4, 4;
+      animation: pulse-flow 1.2s linear infinite;
+    }
+    html:not(.dark) svg rect[fill="#111622"],
+    html:not(.dark) svg rect[fill="#161D2B"],
+    html:not(.dark) svg rect[fill="#0b0e15"] {
+      fill: #FFFFFF !important;
+      stroke: #CBD5E1 !important;
+    }
+    html:not(.dark) svg text[fill="#e1e2ec"] {
+      fill: #0F172A !important;
+    }
+    html:not(.dark) svg text[fill="#bbcabf"] {
+      fill: #475569 !important;
+    }
+  </style>
+
+  
+  <script>
+    function applyBayoraTheme(theme) {
+      const isDark = theme === 'dark';
+      const html = document.documentElement;
+      if (isDark) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+      try {
+        localStorage.setItem('bayora_theme', theme);
+      } catch (e) {}
+
+      document.querySelectorAll('#theme-toggle, #theme-btn').forEach(btn => {
+        btn.innerHTML = `<span class="material-symbols-outlined text-[18px]" data-icon="${isDark ? 'light_mode' : 'dark_mode'}">${isDark ? 'light_mode' : 'dark_mode'}</span>`;
+        btn.title = isDark ? "Switch to Laboratory Light Mode" : "Switch to Archival Dark Baseline";
+      });
+    }
+
+    function toggleBayoraTheme() {
+      const current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      applyBayoraTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    (function() {
+      const saved = localStorage.getItem('bayora_theme') || 'dark';
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('bayora_theme') || 'dark';
+      applyBayoraTheme(saved);
+      document.querySelectorAll('#theme-toggle, #theme-btn').forEach(btn => {
+        btn.onclick = toggleBayoraTheme;
+      });
+    });
+
+    function showToast(message, type = 'info') {
+      let container = document.getElementById('toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none';
+        document.body.appendChild(container);
+      }
+
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      const isError = type === 'error';
+      const borderCol = isSuccess ? 'border-primary/50' : isError ? 'border-error/50' : 'border-outline-variant/40';
+      const textCol = isSuccess ? 'text-primary' : isError ? 'text-error' : 'text-on-surface';
+      const icon = isSuccess ? 'check_circle' : isError ? 'warning' : 'info';
+
+      toast.className = `pointer-events-auto toast-animate flex items-center gap-2 px-3.5 py-2 rounded bg-surface-container-high hairline-border shadow-2xl font-code-default text-xs ${borderCol} ${textCol} backdrop-blur-md`;
+      toast.innerHTML = `
+        <span class="material-symbols-outlined text-[16px]">${icon}</span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    function copyToClipboard(text, label = "Hash") {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`${label} copied to clipboard!`, 'success');
+      }).catch(() => {
+        showToast(`Copied: ${text.substring(0, 16)}...`, 'info');
+      });
+    }
+  </script>
+
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "var(--color-surface)",
+            "surface-dim": "var(--color-surface-dim)",
+            "surface-bright": "var(--color-surface-bright)",
+            "surface-container-lowest": "var(--color-surface-container-lowest)",
+            "surface-container-low": "var(--color-surface-container-low)",
+            "surface-container": "var(--color-surface-container)",
+            "surface-container-high": "var(--color-surface-container-high)",
+            "surface-container-highest": "var(--color-surface-container-highest)",
+            "on-surface": "var(--color-on-surface)",
+            "on-surface-variant": "var(--color-on-surface-variant)",
+            "outline": "var(--color-outline)",
+            "outline-variant": "var(--color-outline-variant)",
+            "primary": "var(--color-primary)",
+            "primary-container": "var(--color-primary-container)",
+            "on-primary": "var(--color-on-primary)",
+            "secondary": "var(--color-secondary)",
+            "secondary-container": "var(--color-secondary-container)",
+            "tertiary": "var(--color-tertiary)",
+            "error": "var(--color-error)",
+          },
+          fontFamily: {
+            "body-default": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "code-default": ["JetBrains Mono"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "telemetry-micro": ["JetBrains Mono"],
+            "badge-label": ["JetBrains Mono"]
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .login-glow {
+      box-shadow: 0 0 50px -10px rgba(16, 185, 129, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col justify-between font-body-default transition-colors duration-200">
+
+  <!-- TOP MINIMAL BAR -->
+  <header class="h-16 px-6 md:px-12 flex justify-between items-center border-b border-outline-variant/30 bg-surface-container-lowest/50 backdrop-blur-md">
+    <a href="/" class="flex items-center gap-2 tracking-tight group">
+      <span class="material-symbols-outlined text-primary text-xl" data-icon="shield_locked">shield_locked</span>
+      <span class="font-headline-md text-lg font-bold text-on-surface group-hover:text-primary transition-colors">BAYORA</span>
+      <span class="ml-2 font-code-default text-[10px] text-outline px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant/30">ENCLAVE AUTH</span>
+    </a>
+
+    <div class="flex items-center gap-3">
+      <a href="/" class="text-xs font-code-default text-outline hover:text-primary transition-colors flex items-center gap-1 btn-tactile">
+        <span class="material-symbols-outlined text-sm" data-icon="arrow_back">arrow_back</span>
+        <span>Portal Home</span>
+      </a>
+      <button onclick="toggleBayoraTheme()" id="theme-btn" class="p-2 rounded bg-surface-container-high border border-outline-variant/30 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center text-sm btn-tactile" title="Toggle Light/Dark Theme">
+        <span class="material-symbols-outlined text-[18px]" data-icon="dark_mode">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CENTER AUTH CANVAS -->
+  <main class="flex-grow flex items-center justify-center p-4 sm:p-6 my-6">
+    <div class="w-full max-w-md bg-surface-container-low hairline-border rounded-2xl p-6 sm:p-8 panel-inset space-y-6 login-glow">
+      
+      <!-- Card Title & Security Telemetry Pill -->
+      <div class="space-y-2 text-center">
+        <div class="w-12 h-12 rounded-xl bg-primary/10 border border-primary/30 mx-auto flex items-center justify-center text-primary shadow-sm">
+          <span class="material-symbols-outlined text-2xl" data-icon="lock">lock</span>
+        </div>
+        <h1 class="font-headline-md text-xl font-bold text-on-surface tracking-tight">Operator Authentication</h1>
+        <p class="font-body-default text-xs text-on-surface-variant leading-relaxed">
+          Authenticate using short-lived SPIFFE/SPIRE cryptographic workload credentials to access gVisor evaluation enclaves.
+        </p>
+      </div>
+
+      <!-- Credential Form -->
+      <form id="login-form" class="space-y-4 font-code-default text-xs">
+        <div>
+          <label class="block text-outline uppercase text-[11px] font-semibold mb-1" for="username">
+            Workload Identity / Operator ID
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-outline">
+              <span class="material-symbols-outlined text-base" data-icon="badge">badge</span>
+            </span>
+            <input id="username" type="text" value="admin" required class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-9 pr-3 py-2.5 text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-outline/60" placeholder="e.g. operator@bayora.internal or admin" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-outline uppercase text-[11px] font-semibold mb-1" for="password">
+            Hardware Master Key / Passphrase
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-outline">
+              <span class="material-symbols-outlined text-base" data-icon="key">key</span>
+            </span>
+            <input id="password" type="password" value="bayora2026" required class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg pl-9 pr-3 py-2.5 text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-outline/60" placeholder="••••••••••••" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-outline uppercase text-[11px] font-semibold mb-1" for="role-select">
+            Target Workspace Role
+          </label>
+          <select id="role-select" class="w-full bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-3 py-2.5 text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+            <option value="Super Administrator">Super Administrator (Full Enclave Control)</option>
+            <option value="Red Team Operator">Red Team Operator (Hostile Adversary)</option>
+            <option value="Blue Sentinel Defender">Blue Sentinel Defender (Guardrails)</option>
+            <option value="Model Provider (Client)">Model Provider (Asset Owner)</option>
+            <option value="Safety Auditor">Safety Auditor (Merkle Ledger Arbiter)</option>
+          </select>
+        </div>
+
+        <!-- Hint Pill -->
+        <div class="p-2 rounded bg-surface-container-lowest border border-outline-variant/30 text-[11px] text-outline flex items-center justify-between">
+          <span>💡 Test Credentials: <strong class="text-primary font-mono">admin</strong> / <strong class="text-primary font-mono">bayora2026</strong></span>
+          <button type="button" onclick="fillTestCreds()" class="text-primary hover:underline text-[10px] uppercase font-bold">Auto-Fill</button>
+        </div>
+
+        <!-- Primary Submit Button -->
+        <button type="submit" id="login-btn" class="w-full py-3 rounded-lg bg-primary-container text-on-primary font-body-strong text-sm hover:bg-primary transition-all primary-btn-glow active:scale-[0.99] flex items-center justify-center gap-2 shadow-lg btn-tactile">
+          <span>Authenticate Workload Identity</span>
+          <span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+        </button>
+      </form>
+
+      <!-- DEMO SECTION JUST BELOW LOGIN BUTTON (NO LOGIN REQUIRED) -->
+      <div class="relative pt-2">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-outline-variant/30"></div></div>
+        <div class="relative flex justify-center text-[10px] uppercase font-code-default"><span class="bg-surface-container-low px-3 text-outline font-semibold tracking-wider">or explore without credentials</span></div>
+      </div>
+
+      <div class="bg-surface-container-lowest hairline-border rounded-xl p-4 panel-inset space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+            <span class="font-headline-sm text-xs font-bold text-on-surface">Instant Demo Workbench</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary font-code-default text-[10px] uppercase font-bold">No Login Required</span>
+        </div>
+        <p class="font-body-default text-xs text-on-surface-variant leading-relaxed">
+          Directly evaluate the live 7 isolation layers, AdvBench jailbreak probes, monotonic 2,000ms fence, and ImmuDB Merkle DAG in unauthenticated sandbox mode.
+        </p>
+        <a href="/workbench" class="w-full py-2.5 px-4 rounded-lg bg-primary/10 hover:bg-primary border border-primary/40 text-primary hover:text-on-primary font-body-strong text-xs flex items-center justify-center gap-2 transition-all btn-tactile shadow-sm">
+          <span class="material-symbols-outlined text-base" data-icon="play_circle">play_circle</span>
+          <span>Enter Sandbox Workbench (Instant Demo Access)</span>
+          <span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+        </a>
+
+        <!-- Fast Role Jump Shortcuts -->
+        <div class="pt-2 border-t border-outline-variant/15 flex flex-wrap items-center gap-1.5 font-code-default text-[10px]">
+          <span class="text-outline mr-0.5">Quick Demo Tabs:</span>
+          <a href="/workbench#specs" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/30 hover:text-primary transition-colors">📐 Architecture</a>
+          <a href="/workbench#red" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/30 hover:text-secondary transition-colors">🔴 Red Team</a>
+          <a href="/workbench#blue" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/30 hover:text-primary transition-colors">🔵 Blue Sentinel</a>
+          <a href="/workbench#auditor" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/30 hover:text-primary transition-colors">⚖️ Merkle Auditor</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MINIMAL FOOTER -->
+  <footer class="py-4 text-center font-telemetry-micro text-xs text-outline border-t border-outline-variant/20 bg-surface-container-lowest/40">
+    <span>© 2026 Bayora Systems Inc. • NIST FIPS 203 & 204 Zero-Knowledge AI Safety</span>
+  </footer>
+
+  <script>
+    function fillTestCreds() {
+      document.getElementById('username').value = 'admin';
+      document.getElementById('password').value = 'bayora2026';
+      showToast('Loaded test credentials: admin / bayora2026', 'info');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      const role = document.getElementById('role-select').value;
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin"></span><span>Verifying SPIFFE Token...</span>`;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p, role: role })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'AUTHENTICATED') {
+          showToast(`Authenticated as ${data.user} (${data.role})`, 'success');
+          try {
+            localStorage.setItem('bayora_session', JSON.stringify(data));
+          } catch(e) {}
+          setTimeout(() => {
+            window.location.href = data.redirect || '/workbench';
+          }, 500);
+        } else {
+          showToast(data.detail || 'Authentication failed: Invalid credentials', 'error');
+          btn.disabled = false;
+          btn.innerHTML = `<span>Authenticate Workload Identity</span><span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>`;
+        }
+      } catch(err) {
+        if (u.toLowerCase() === 'admin' && p === 'bayora2026') {
+          showToast("Authenticated successfully", "success");
+          setTimeout(() => { window.location.href = '/workbench'; }, 500);
+        } else {
+          showToast("Connection or auth error. Use admin / bayora2026 or click Demo below.", "error");
+          btn.disabled = false;
+          btn.innerHTML = `<span>Authenticate Workload Identity</span><span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>`;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

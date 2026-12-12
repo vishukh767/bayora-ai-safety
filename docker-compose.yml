@@ -1,0 +1,41 @@
+version: '3.8'
+
+networks:
+  # Internal mesh: Blue and Model cannot reach external internet
+  bayora_internal:
+    driver: bridge
+    internal: true
+  # Gateway mesh: Only Broker can communicate with the host browser
+  bayora_edge:
+    driver: bridge
+
+services:
+  blue_guard:
+    build:
+      context: .
+      dockerfile: Dockerfile.blue
+    container_name: bayora_blue_guard
+    networks:
+      - bayora_internal
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    restart: unless-stopped
+
+  broker:
+    build:
+      context: .
+      dockerfile: Dockerfile.broker
+    container_name: bayora_broker
+    ports:
+      - "8000:8000"
+    networks:
+      - bayora_internal
+      - bayora_edge
+    environment:
+      - BLUE_GUARD_URL=http://blue_guard:8002/filter
+    depends_on:
+      - blue_guard
+    restart: unless-stopped
